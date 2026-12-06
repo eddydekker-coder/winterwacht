@@ -1,35 +1,35 @@
 {
- "checked": "2026-12-05T22:24:11.209Z",
+ "checked": "2026-12-06T04:05:01.086Z",
  "models": {
   "aifs": {
    "id": "ecmwf_aifs025",
-   "run": "2026-12-05T12:00Z",
+   "run": "2026-12-05T18:00Z",
    "estimated": false,
-   "fetched": "2026-12-05T22:24:12.123Z"
+   "fetched": "2026-12-06T04:05:02.306Z"
   },
   "ifs": {
    "id": "ecmwf_ifs025",
-   "run": "2026-12-05T06:00Z",
+   "run": "2026-12-05T18:00Z",
    "estimated": false,
-   "fetched": "2026-12-05T22:24:12.427Z"
+   "fetched": "2026-12-06T04:05:02.691Z"
   },
   "gefs": {
    "id": "gfs025",
-   "run": "2026-12-05T12:00Z",
+   "run": "2026-12-05T18:00Z",
    "estimated": false,
-   "fetched": "2026-12-05T22:24:12.715Z"
+   "fetched": "2026-12-06T04:05:03.062Z"
   },
   "gem": {
    "id": "gem_global",
    "run": "2026-12-05T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-05T22:24:13.003Z"
+   "fetched": "2026-12-06T04:05:03.431Z"
   },
   "icon": {
    "id": "icon_seamless_eps",
    "run": "2026-10-06T00:00Z",
    "estimated": false,
-   "fetched": "2026-12-05T22:24:13.296Z"
+   "fetched": "2026-12-06T04:05:03.806Z"
   }
  },
  "long": {
