@@ -1,11 +1,11 @@
 {
- "checked": "2026-12-18T13:35:51.550Z",
+ "checked": "2026-12-18T14:06:59.855Z",
  "models": {
   "aifs": {
    "id": "ecmwf_aifs025",
    "run": "2026-12-18T00:00Z",
    "estimated": false,
-   "fetched": "2026-12-18T13:35:52.209Z"
+   "fetched": "2026-12-18T14:07:00.844Z"
   },
   "ifs": {
    "id": "ecmwf_ifs025",
