@@ -568,3 +568,12 @@ main.slide-r { animation: slide-r 0.22s ease-out; }
 .strat { margin-top: 6px; }
 .stratHead { margin: 0 0 8px; font: 600 1.15rem/1.2 var(--font-num); letter-spacing: .01em; }
 .strat .modelpick { padding-top: 4px; }
+
+/* AI-check: AIFS en AIGFS naast elkaar */
+.aicheck { margin: .6rem 0 .2rem; padding: .55rem .75rem; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: .92rem; }
+.aicheck.cold { border-color: var(--colder); box-shadow: inset 3px 0 0 var(--colder); }
+.aicheck.warm { border-color: var(--warmer); box-shadow: inset 3px 0 0 var(--warmer); }
+.aicheck p { margin: .35rem 0 0; }
+.aicheck .note { margin-top: .25rem; }
+.aicheck .chip { display: inline-block; margin-left: .35rem; padding: .05rem .45rem; border-radius: 999px; font-family: var(--font-num); font-size: 1rem; background: rgba(142, 240, 201, .16); border: 1px solid #8ef0c9; }
+.aicheck .chip.g { background: rgba(255, 184, 103, .16); border-color: #ffb867; }

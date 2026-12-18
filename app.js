@@ -2,21 +2,21 @@
 import {
   ENSEMBLES, DETERMINISTIC, HOME, summarizeEnsemble, fingerprint, compareRuns, windowMean,
   extractMembers, pct, winterScore, seasonMode, dayHighlights, monthOf, NORMAL_TX, NORMAL_TN, mergeEnsembleDays, GAP_POINTS, RUN_META, RUN_META_OPER,
-} from './lib/stats.js?v=25';
+} from './lib/stats.js?v=26';
 import {
   LONG_MODELS, LONG_VARS, longUrl, summarizeLong, longFingerprint, compareLong, longScore, winterMean,
-} from './lib/longrange.js?v=25';
+} from './lib/longrange.js?v=26';
 import {
   HOURLY_VARS, HOURLY_VARS_MIN, HOURLY_MODELS, HOURLY_ENS, HOURLY_ENS_EC, buildSteps, localHourKey, hourlyHeadline, compass, addDays,
-} from './lib/hourly.js?v=25';
-import { initRadar, radarLocation, radarRefresh, radarResize } from './lib/radar.js?v=25';
-import { initRunFilm, setRunFilm, stopRunFilm } from './lib/runfilm.js?v=25';
-import { outlook } from './lib/outlook.js?v=25';
-import { initRain, setRain, rainVisible, rainFromSteps } from './lib/rainfx.js?v=25';
-import { initMaps } from './lib/maps.js?v=25';
-import { initGame } from './lib/game.js?v=25';
-import { initObs } from './lib/obs.js?v=25';
-import { initStrat } from './lib/strat.js?v=25';
+} from './lib/hourly.js?v=26';
+import { initRadar, radarLocation, radarRefresh, radarResize } from './lib/radar.js?v=26';
+import { initRunFilm, setRunFilm, stopRunFilm } from './lib/runfilm.js?v=26';
+import { outlook } from './lib/outlook.js?v=26';
+import { initRain, setRain, rainVisible, rainFromSteps } from './lib/rainfx.js?v=26';
+import { initMaps } from './lib/maps.js?v=26';
+import { initGame } from './lib/game.js?v=26';
+import { initObs } from './lib/obs.js?v=26';
+import { initStrat } from './lib/strat.js?v=26';
 
 const API = 'https://api.open-meteo.com/v1/forecast';
 const ENS = 'https://ensemble-api.open-meteo.com/v1/ensemble';
@@ -197,6 +197,49 @@ function operGap(times, members, oper) {
   return n >= 8 ? Math.round((sum / n) * 10) / 10 : null;
 }
 const OPER_COLOR = '#8ef0c9';
+const AIGFS_COLOR = '#ffb867';
+
+// ---------- AI-check: AIFS en AIGFS (twee onafhankelijke AI-modellen) ----------
+// Per lokale datum: gemiddelde T2m en T850 uit de uurreeks (null-veilig; AI-modellen rekenen in 6-uursstappen).
+function dailyMeans(oper) {
+  const h = oper?.hourly;
+  if (!h?.time) return {};
+  const out = {};
+  h.time.forEach((t, i) => {
+    const d = t.slice(0, 10);
+    const o = out[d] || (out[d] = { t2: [], t8: [] });
+    if (h.temperature_2m?.[i] != null) o.t2.push(h.temperature_2m[i]);
+    if (h.temperature_850hPa?.[i] != null) o.t8.push(h.temperature_850hPa[i]);
+  });
+  const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : null);
+  for (const d of Object.keys(out)) out[d] = { t2: out[d].t2.length >= 3 ? avg(out[d].t2) : null, t8: out[d].t8.length >= 3 ? avg(out[d].t8) : null };
+  return out;
+}
+function aiCheckHTML(aifs, aigfs) {
+  if (!aifs || !aigfs) return `<p class="note">AI-check: ${!aifs ? 'AIFS' : 'AIGFS'} is nu niet beschikbaar.</p>`;
+  const A = dailyMeans(aifs), G = dailyMeans(aigfs);
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: TZ });
+  const days = Object.keys(A).filter((d) => d >= today && G[d]).sort();
+  // anomalie dag 8–14 t.o.v. de normale daggemiddelde temperatuur
+  const anom = (M) => {
+    const v = days.slice(7, 14).map((d) => { const m = monthOf(d) - 1; return M[d]?.t2 == null ? null : M[d].t2 - (NORMAL_TX[m] + NORMAL_TN[m]) / 2; }).filter((x) => x != null);
+    return v.length >= 4 ? v.reduce((s, x) => s + x, 0) / v.length : null;
+  };
+  const aA = anom(A), aG = anom(G);
+  const cold = days.slice(2, 15).filter((d) => A[d].t8 != null && G[d].t8 != null && A[d].t8 <= -5 && G[d].t8 <= -5);
+  const f = (a) => (a == null ? '?' : `${a < 0 ? '−' : '+'}${nl(Math.abs(a).toFixed(1))}°`);
+  let cls = 'mix', verdict;
+  if (aA == null || aG == null) verdict = 'Nog te weinig gezamenlijke dagen om te vergelijken.';
+  else if (aA <= -1 && aG <= -1) { cls = 'cold'; verdict = 'Beide AI-modellen zien dag 8–14 kouder dan normaal: een sterker koudesignaal dan één model alleen.'; }
+  else if (aA >= 1 && aG >= 1) { cls = 'warm'; verdict = 'Beide AI-modellen zien dag 8–14 zachter dan normaal.'; }
+  else if ((aA <= -1 && aG >= 1) || (aA >= 1 && aG <= -1)) verdict = 'De AI-modellen spreken elkaar tegen voor dag 8–14: nog geen betrouwbaar signaal.';
+  else verdict = 'Geen duidelijk gezamenlijk signaal voor dag 8–14.';
+  const coldTxt = cold.length
+    ? `Samen T850 ≤ −5°: ${cold.map((d) => `${DAYS[new Date(d + 'T12:00:00Z').getUTCDay()]} ${Number(d.slice(8))}`).join(', ')}.`
+    : 'Geen dagen waarop beide T850 ≤ −5° geven.';
+  return `<div class="aicheck ${cls}"><b>AI-check</b> <span class="chip">AIFS ${f(aA)}</span><span class="chip g">AIGFS ${f(aG)}</span>`
+    + `<p>${verdict} ${coldTxt}</p><p class="note">Afwijking = dag 8–14 gemiddeld t.o.v. normaal (enkele runs, AIFS single en AIGFS).</p></div>`;
+}
 
 async function loadConfigAndHistory() {
   try { state.config = await getJSON(`config.json?t=${Date.now()}`); } catch { /* standaard blijft */ }
@@ -785,7 +828,17 @@ function plumeSVG(times, members, opts = {}) {
       + (() => { const lab = opts.operLabel || 'oper', lx = W - R - 4 - lab.length * 5.1 - 20;
         return `<line x1="${lx}" x2="${lx + 16}" y1="${T + 6}" y2="${T + 6}" stroke="${OPER_COLOR}" stroke-width="2"/><text x="${W - R - 4}" y="${T + 10}" text-anchor="end" font-size="10.5" fill="var(--ink-soft)">${esc(lab)}</text>`; })();
   }
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || 'Pluim')}">${g}${band}${mem}<path d="${path(means)}" fill="none" stroke="var(--ink)" stroke-width="2.6"/>${oper}${now}</svg>`;
+  // Extra lijn van een ander model (AIGFS): gestippeld in eigen kleur, legenda onder die van de oper
+  let extra = '';
+  if (opts.extra?.values) {
+    const pts = opts.extra.values.map((v, i) => (v == null ? null : `${x(i).toFixed(1)},${y(Math.max(ymin, Math.min(ymax, v))).toFixed(1)}`)).filter(Boolean);
+    if (pts.length > 1) {
+      const col = opts.extra.color || AIGFS_COLOR, lab = opts.extra.label || 'AIGFS', ly = T + (oper ? 22 : 6), lx = W - R - 4 - lab.length * 5.1 - 20;
+      extra = `<path d="M${pts.join('L')}" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5 3" stroke-linejoin="round"/>`
+        + `<line x1="${lx}" x2="${lx + 16}" y1="${ly}" y2="${ly}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3"/><text x="${W - R - 4}" y="${ly + 4}" text-anchor="end" font-size="10.5" fill="var(--ink-soft)">${esc(lab)}</text>`;
+    }
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || 'Pluim')}">${g}${band}${mem}<path d="${path(means)}" fill="none" stroke="var(--ink)" stroke-width="2.6"/>${oper}${extra}${now}</svg>`;
 }
 
 // Twee pluimen in één grafiek (AIFS en ECMWF IFS ENS): band 10–90% en gemiddelde per model, gedeelde tijdas.
@@ -944,10 +997,22 @@ async function renderDay14() {
   $('plumeRun').textContent = ''; $('t850Run').textContent = '';
   let live, operTxt = '';
   const operP = fetchOper(state.loc, state.model).catch(() => null);
+  const aifsP = fetchOper(state.loc, 'aifs').catch(() => null);
+  const aigfsP = fetchOper(state.loc, 'aigefs').catch(() => null);
+  $('aiCheck').innerHTML = '';
+  Promise.all([aifsP, aigfsP]).then(([a, g]) => { $('aiCheck').innerHTML = aiCheckHTML(a, g); });
   try {
     live = await fetchEnsemble(state.loc, state.model);
   } catch (e) {
     $('plumeSummary').innerHTML = `<span class="err">Kon ${esc(model.label)} niet ophalen (${esc(e.message)}). Probeer een ander model of later opnieuw.</span>`;
+    // Geen ensemble, wel de enkele run (bijv. AIGEFS nog niet beschikbaar): dan die alleen tonen
+    const oper = await operP;
+    if (oper?.hourly?.temperature_2m) {
+      const h = oper.hourly;
+      $('plumeT2').innerHTML = plumeSVG(h.time, [h.temperature_2m], { label: `T2m ${oper.label}` });
+      $('plumeT850').innerHTML = h.temperature_850hPa ? plumeSVG(h.time, [h.temperature_850hPa], { label: `T850 ${oper.label}`, h: 240 }) : '';
+      $('plumeSummary').textContent = `Het ensemble van ${model.label} is nu niet beschikbaar; je ziet alleen de enkele run (${oper.label}).`;
+    }
   }
   if (live) {
     const h = live.data.hourly;
@@ -960,8 +1025,13 @@ async function renderDay14() {
     const runTxt = `Pluim ${model.short}: run ${eTxt || 'onbekend'}${o2 ? `, oper ${oper.label}: run ${oTxt || 'onbekend'}` : ''}`;
     $('plumeRun').textContent = runTxt;
     $('t850Run').textContent = runTxt;
-    $('plumeT2').innerHTML = plumeSVG(h.time, t2, { label: `T2m-pluim ${model.label}`, oper: o2, operLabel: `oper ${oper?.label || ''}`.trim() });
-    $('plumeT850').innerHTML = t850.length ? plumeSVG(h.time, t850, { label: `T850-pluim ${model.label}`, h: 240, oper: o8, operLabel: `oper ${oper?.label || ''}`.trim() }) : '<p class="note">Dit model levert geen T850 via de bron.</p>';
+    // AIGFS als extra lijn in elke pluim (behalve bij AIGEFS zelf, daar is hij al de oper)
+    const aigfs = state.model === 'aigefs' ? null : await aigfsP;
+    const x2 = operOn(h.time, aigfs, 'temperature_2m'), x8 = operOn(h.time, aigfs, 'temperature_850hPa');
+    $('plumeT2').innerHTML = plumeSVG(h.time, t2, { label: `T2m-pluim ${model.label}`, oper: o2, operLabel: `oper ${oper?.label || ''}`.trim(), extra: x2 && { values: x2, label: 'AIGFS (NOAA AI)' } });
+    $('plumeT850').innerHTML = t850.length ? plumeSVG(h.time, t850, { label: `T850-pluim ${model.label}`, h: 240, oper: o8, operLabel: `oper ${oper?.label || ''}`.trim(), extra: x8 && { values: x8, label: 'AIGFS (NOAA AI)' } }) : '<p class="note">Dit model levert geen T850 via de bron.</p>';
+    const aiNote = (x2 ? ' Oranje stippellijn = AIGFS, het AI-model van NOAA.' : '')
+      + (model.ai ? ' Let op: AI-modellen geven gladde, vaak te zwakke neerslag; kijk vooral naar temperatuur en T850.' : '');
     // Wijkt de oper af van zijn eigen pluim? Liefhebbers willen weten of het een koude of warme uitschieter is.
     const gap = operGap(h.time, t2, o2);
     operTxt = !o2 ? ' De oper is nu niet beschikbaar.'
@@ -977,7 +1047,7 @@ async function renderDay14() {
       const a = w - norm;
       anomTxt = ` Dag 8–14 gemiddeld ${String(w).replace('.', ',')}° (${Math.abs(a) < 0.7 ? 'rond normaal' : `${Math.abs(a).toFixed(1).replace('.', ',')}° ${a < 0 ? 'kouder' : 'warmer'} dan normaal`}).`;
     }
-    $('plumeSummary').textContent = `${t2.length} leden tot en met ${dShort(lastDay)}. Dikke lijn = gemiddelde, band = 10–90% van de leden.${anomTxt}${operTxt}`;
+    $('plumeSummary').textContent = `${t2.length} leden tot en met ${dShort(lastDay)}. Dikke lijn = gemiddelde, band = 10–90% van de leden.${anomTxt}${operTxt}${aiNote}`;
   }
 
   // run tegen run
