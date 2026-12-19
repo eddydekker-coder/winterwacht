@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-19T14:25:11.628Z",
+ "checked": "2026-12-19T19:11:18.472Z",
  "models": {
   "aifs": {
    "id": "ecmwf_aifs025",
@@ -15,21 +15,21 @@
   },
   "gefs": {
    "id": "gfs025",
-   "run": "2026-12-19T06:00Z",
+   "run": "2026-12-19T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-19T14:25:12.742Z"
+   "fetched": "2026-12-19T19:11:20.149Z"
   },
   "gem": {
    "id": "gem_global",
-   "run": "2026-12-19T00:00Z",
+   "run": "2026-12-19T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-19T08:19:37.625Z"
+   "fetched": "2026-12-19T19:11:20.526Z"
   },
   "icon": {
    "id": "icon_seamless_eps",
    "run": "2026-10-06T00:00Z",
    "estimated": false,
-   "fetched": "2026-12-19T14:25:13.065Z"
+   "fetched": "2026-12-19T19:11:20.914Z"
   },
   "aigefs": {
    "id": "ncep_aigefs025",
