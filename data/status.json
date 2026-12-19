@@ -1,17 +1,17 @@
 {
- "checked": "2026-12-19T19:11:18.472Z",
+ "checked": "2026-12-19T22:22:26.116Z",
  "models": {
   "aifs": {
    "id": "ecmwf_aifs025",
-   "run": "2026-12-19T06:00Z",
+   "run": "2026-12-19T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-19T14:25:12.306Z"
+   "fetched": "2026-12-19T22:22:27.587Z"
   },
   "ifs": {
    "id": "ecmwf_ifs025",
-   "run": "2026-12-19T00:00Z",
+   "run": "2026-12-19T06:00Z",
    "estimated": false,
-   "fetched": "2026-12-19T14:25:12.531Z"
+   "fetched": "2026-12-19T22:22:27.936Z"
   },
   "gefs": {
    "id": "gfs025",
@@ -29,7 +29,7 @@
    "id": "icon_seamless_eps",
    "run": "2026-10-06T00:00Z",
    "estimated": false,
-   "fetched": "2026-12-19T19:11:20.914Z"
+   "fetched": "2026-12-19T22:22:28.614Z"
   },
   "aigefs": {
    "id": "ncep_aigefs025",
@@ -42,7 +42,7 @@
   "ec46": {
    "id": "ecmwf_ec46",
    "issued": "2026-12-14",
-   "fetched": "2026-12-18T22:55:18.357Z"
+   "fetched": "2026-12-19T22:22:30.114Z"
   },
   "seas": {
    "id": "ecmwf_seas5",
