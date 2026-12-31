@@ -1,48 +1,48 @@
 {
- "checked": "2026-12-31T16:33:28.225Z",
+ "checked": "2026-12-31T22:44:08.993Z",
  "models": {
   "aifs": {
    "id": "ecmwf_aifs025",
-   "run": "2026-12-31T06:00Z",
+   "run": "2026-12-31T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-31T16:33:29.286Z"
+   "fetched": "2026-12-31T22:44:10.160Z"
   },
   "ifs": {
    "id": "ecmwf_ifs025",
    "run": "2026-12-31T06:00Z",
    "estimated": false,
-   "fetched": "2026-12-31T16:33:29.645Z"
+   "fetched": "2026-12-31T22:44:10.539Z"
   },
   "gefs": {
    "id": "gfs025",
-   "run": "2026-12-31T06:00Z",
+   "run": "2026-12-31T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-31T16:33:29.978Z"
+   "fetched": "2026-12-31T22:44:10.904Z"
   },
   "gem": {
    "id": "gem_global",
-   "run": "2026-12-30T12:00Z",
+   "run": "2026-12-31T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-31T08:04:29.871Z"
+   "fetched": "2026-12-31T22:44:11.265Z"
   },
   "icon": {
    "id": "icon_seamless_eps",
    "run": "2026-12-31T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-31T16:33:31.116Z"
+   "fetched": "2026-12-31T22:44:12.327Z"
   },
   "aigefs": {
    "id": "ncep_aigefs025",
    "run": "2026-12-29T12:00Z",
    "estimated": false,
-   "fetched": "2026-12-31T00:31:54.626Z"
+   "fetched": "2026-12-31T22:44:12.864Z"
   }
  },
  "long": {
   "ec46": {
    "id": "ecmwf_ec46",
    "issued": "2026-12-28",
-   "fetched": "2026-12-31T00:31:55.662Z"
+   "fetched": "2026-12-31T22:44:14.468Z"
   },
   "seas": {
    "id": "ecmwf_seas5",
