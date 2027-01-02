@@ -1,0 +1,24 @@
+{
+ "aifs": {
+  "ok": false,
+  "run": "2026-12-29T12:00:00Z",
+  "error": "RuntimeError: velden zien er onlogisch uit; niet opgeslagen: {'z500': [5111.1, 5880.1], 't850': [-25.8, 15.2], 'msl': [986.1, 1033.2], 't2m': [-54.6, 22.2], 'u10': [-12.7, 16.3], 'v10': [-16.9, 15.9], 'pr6': [0.0, 24.7]}",
+  "where": [
+   "  File \"/home/runner/work/winterwacht/winterwacht/scripts/maps.py\", line 357, in run_model",
+   "    raise RuntimeError(f'velden zien er onlogisch uit; niet opgeslagen: {stats}')"
+  ]
+ },
+ "ec": {
+  "ok": false,
+  "run": "2026-12-29T12:00:00Z",
+  "error": "RuntimeError: velden zien er onlogisch uit; niet opgeslagen: {'z500': [5115.5, 5881.0], 't850': [-25.4, 15.6], 'msl': [985.7, 1033.3], 't2m': [-55.0, 22.2], 'u10': [-14.4, 16.8], 'v10': [-18.7, 15.5], 'pr6': [0.0, 25.9]}",
+  "where": [
+   "  File \"/home/runner/work/winterwacht/winterwacht/scripts/maps.py\", line 357, in run_model",
+   "    raise RuntimeError(f'velden zien er onlogisch uit; niet opgeslagen: {stats}')"
+  ]
+ },
+ "gfs": {
+  "ok": true,
+  "run": "2027-01-02T00:00:00Z"
+ }
+}
